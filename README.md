@@ -35,7 +35,7 @@ Public checkpoints are available in the [DFlash collection](https://huggingface.
 - **Qwen:** Qwen3.6 (27B, 35B-A3B), Qwen3.5 (4B, 9B, 27B, 35B-A3B, 122B-A10B, 397B-A17B), Qwen3 (4B/8B non-thinking, Coder-Next, Coder-30B-A3B)
 - **Gemma:** Gemma 4 (12B, 31B, 26B-A4B)
 - **MiniMax:** M2.5, M2.7
-- **Kimi:** K2.5, K2.6, K2.7-Code
+- **Kimi:** K2.5, K2.6
 - **Others:** GPT-OSS (20B, 120B), Llama-3.1-8B, GLM 5.1, Alpamayo 1.5/R1 10B
 
 Use the Transformers or MLX backends below for their explicitly listed model families. Other checkpoints can be benchmarked through an OpenAI-compatible SGLang or vLLM server.
@@ -51,7 +51,7 @@ pip install dflash
 pip install "dflash[local]"  # local inference
 ```
 
-For serving benchmarks, install a supported version of [SGLang](https://github.com/sgl-project/sglang/pull/35371), [vLLM](https://github.com/vllm-project/vllm/pull/52816), [oMLX](https://github.com/z-lab/omlx-fork/releases/download/0.6.2-dflash2/oMLX-0.6.2-zlab-dflash2-arm64-signed.dmg), or [llama.cpp](https://github.com/ggml-org/llama.cpp/pull/27342) separately, launch its OpenAI-compatible server with DFlash, and pass its `--base-url` below.
+For serving benchmarks, install [SGLang](https://github.com/sgl-project/sglang) 0.5.19+, [vLLM](https://github.com/vllm-project/vllm) 0.28.0+, [oMLX](https://github.com/jundot/omlx) 0.6.3+, or [llama.cpp](https://github.com/ggml-org/llama.cpp) b10658+ separately, launch its OpenAI-compatible server with DFlash, and pass its `--base-url` below.
 
 ## 🚀 Quick Start
 
