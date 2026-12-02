@@ -30,8 +30,8 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "tqdm==4.70.0",
-    "datasets==5.0.1",
+    "tqdm==4.70.1",
+    "datasets==5.2.0",
     "requests==2.34.2",
 ]
 
@@ -51,9 +51,9 @@ include = ["dflash*"]
 [project.optional-dependencies]
 local = [
     "jinja2==3.1.6; sys_platform == 'linux'",
-    "torch==2.13.0; sys_platform == 'linux'",
-    "transformers==5.15.0; sys_platform == 'linux'",
-    "mlx==0.32.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "mlx-lm==0.31.3; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "huggingface-hub==1.27.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "torch==2.15.0; sys_platform == 'linux'",
+    "transformers==5.25.0; sys_platform == 'linux'",
+    "mlx==0.32.5; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-lm==0.32.2; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "huggingface-hub==2.5.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]

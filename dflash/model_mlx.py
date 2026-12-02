@@ -588,9 +588,7 @@ class _GDNStateCapture:
                 )
             ]
             state = cache[1] if cache else None
-            inv_scale = k.shape[-1] ** -0.5
-            q = (inv_scale ** 2) * mx.fast.rms_norm(q, None, 1e-6)
-            k = inv_scale * mx.fast.rms_norm(k, None, 1e-6)
+            q, k = _gd_mod.normalize_qk(q, k, inv_scale=self_layer.head_k_dim ** -0.5, eps=1e-6)
             capture._gdn_inputs.append((q, k, v, a, b, self_layer.A_log, self_layer.dt_bias, state, mask))
             out, new_state = _gd_mod.gated_delta_update(
                 q, k, v, a, b, self_layer.A_log, self_layer.dt_bias, state, mask,

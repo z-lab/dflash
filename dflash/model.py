@@ -143,9 +143,9 @@ def _output_head(target: nn.Module) -> nn.Module:
     return head if head is not None else target.get_output_embeddings()
 
 
-def _make_cache(config):
+def _make_cache(config, block_size):
     cache = DynamicCache(config=config)
-    cache.activate_past_recording()
+    cache.activate_past_recording(recurrent_states_to_keep=block_size)
     return cache
 
 
@@ -198,8 +198,8 @@ def dflash_generate(
         (1, max_length + 1), model.mask_token_id, dtype=torch.long, device=target.device,
     )
     position_ids = torch.arange(output_ids.shape[1], device=target.device).unsqueeze(0)
-    past_key_values_target = _make_cache(target.config)
-    past_key_values_draft = _make_cache(model.config)
+    past_key_values_target = _make_cache(target.config, block_size)
+    past_key_values_draft = _make_cache(model.config, block_size)
 
     prefill_start = _cuda_time() if return_stats else None
     output = target(
