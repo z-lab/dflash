@@ -347,7 +347,7 @@ def _run_mlx(args: argparse.Namespace) -> None:
                 tps_df = r.generation_tps
             response[block_size] = _make_decode_metrics(len(tokens_df), tps_df, accs)
 
-            output_text = tokenizer.decode(tokens_df)
+            output_text = tokenizer.decode(tokens_df, skip_special_tokens=True)
             messages.append({"role": "assistant", "content": output_text})
             responses.append(response)
 

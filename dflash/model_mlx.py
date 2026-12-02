@@ -771,7 +771,6 @@ def _stream_generate(
         n = 1
 
         if token in tokenizer.eos_token_ids:
-            detokenizer.add_token(token)
             detokenizer.finalize()
             yield _make_response(detokenizer.last_segment, [token], None, prompt.size, prompt_tps, n, tic, "stop")
             return
@@ -845,7 +844,7 @@ def _stream_generate(
             eos_idx = next((i for i, t in enumerate(new_tokens) if t in tokenizer.eos_token_ids), None)
             if eos_idx is not None:
                 new_tokens = new_tokens[:eos_idx + 1]
-                for t in new_tokens:
+                for t in new_tokens[:-1]:
                     detokenizer.add_token(t)
                 detokenizer.finalize()
                 tokens.extend(new_tokens)
