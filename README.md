@@ -5,7 +5,7 @@
 <details open>
 <summary><strong>DFlash 2</strong></summary>
 
-[**Blog**](https://inco.ai/blog/dflash2/) | [**Models**](https://huggingface.co/collections/z-lab/dflash-2)
+[**Blog**](https://inco.ai/blog/dflash2/) | [**Models**](https://huggingface.co/collections/incoai/dflash-2)
 
 <p align="center"><img src="https://raw.githubusercontent.com/jianc99/jianc99.github.io/master/images/dflash2_system.png" alt="DFlash 2 architecture"></p>
 
@@ -26,7 +26,12 @@ https://github.com/user-attachments/assets/5b29cabb-eb95-44c9-8ffe-367c0758de8c
 
 ### DFlash 2
 
-Available checkpoints: [Muse-Glimmer-30B](https://huggingface.co/z-lab/Muse-Glimmer-30B-DFlash2) and [Qwen3.8-27B](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2). See the [DFlash 2 collection](https://huggingface.co/collections/z-lab/dflash-2) for updates.
+Public checkpoints are available in the [DFlash 2 collection](https://huggingface.co/collections/incoai/dflash-2):
+
+- **Qwen:** Qwen3.8 (27B, Flash-Next), Qwen3.6 (35B-A3B)
+- **GLM:** GLM-5.3, GLM-5.3-Flash
+- **MiniMax:** M3.1-Flash
+- **Others:** Muse-Glimmer-30B, Inkling-2-Mini, Ornith-1.5-122B, Flint
 
 ### DFlash
 
@@ -36,7 +41,7 @@ Public checkpoints are available in the [DFlash collection](https://huggingface.
 - **Gemma:** Gemma 4 (12B, 31B, 26B-A4B)
 - **MiniMax:** M2.5, M2.7
 - **Kimi:** K2.5, K2.6
-- **Others:** GPT-OSS (20B, 120B), Llama-3.1-8B, GLM 5.1, Alpamayo 1.5/R1 10B
+- **Others:** GPT-OSS (20B, 120B), Llama-3.1-8B, GLM-5.1, Alpamayo 1.5/R1 10B
 
 Use the Transformers or MLX backends below for their explicitly listed model families. Other checkpoints can be benchmarked through an OpenAI-compatible SGLang or vLLM server.
 
