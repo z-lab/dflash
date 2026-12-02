@@ -205,7 +205,7 @@ def dflash_generate(
     output = target(
         input_ids,
         position_ids=position_ids[:, :num_input_tokens],
-        past_key_values=past_key_values_target,
+        cache=past_key_values_target,
         use_cache=True,
         logits_to_keep=1,
         output_hidden_states=block_size > 1,
@@ -269,7 +269,7 @@ def dflash_generate(
         output = target(
             block_output_ids,
             position_ids=block_position_ids,
-            past_key_values=past_key_values_target,
+            cache=past_key_values_target,
             use_cache=True,
             output_hidden_states=verify_size > 1,
         )
@@ -373,7 +373,6 @@ class Qwen3DFlashAttention(nn.Module):
         position_embeddings: tuple[torch.Tensor, torch.Tensor],
         attention_mask: torch.Tensor | None,
         past_key_values: Cache | None = None,
-        cache_position: torch.LongTensor | None = None,
         **kwargs,
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
         bsz, q_len = hidden_states.shape[:-1]
@@ -392,8 +391,7 @@ class Qwen3DFlashAttention(nn.Module):
         cos, sin = position_embeddings
         q, k = apply_rotary_pos_emb(q, k, cos, sin)
         if past_key_values is not None:
-            cache_kwargs = {"sin": sin, "cos": cos, "cache_position": cache_position}
-            k, v = past_key_values.update(k, v, self.layer_idx, cache_kwargs)
+            k, v = past_key_values.update(k, v, self.layer_idx)
         if (
             attention_mask is None
             and (self.is_causal or self.sliding_window is not None)
@@ -439,7 +437,6 @@ class Qwen3DFlashDecoderLayer(GradientCheckpointingLayer):
         past_key_value: Cache | None = None,
         output_attentions: bool | None = False,
         use_cache: bool | None = False,
-        cache_position: torch.LongTensor | None = None,
         position_embeddings: tuple[torch.Tensor, torch.Tensor] | None = None,
         **kwargs,
     ) -> torch.Tensor:
@@ -456,7 +453,6 @@ class Qwen3DFlashDecoderLayer(GradientCheckpointingLayer):
             past_key_values=past_key_value,
             output_attentions=output_attentions,
             use_cache=use_cache,
-            cache_position=cache_position,
             position_embeddings=position_embeddings,
             **kwargs,
         )[0]
