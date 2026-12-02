@@ -5,11 +5,11 @@
 <details open>
 <summary><strong>DFlash 2</strong></summary>
 
-[**Blog**](https://inco.ai/blog/dflash2/) | [**Models**](https://huggingface.co/collections/z-lab/dflash-2)
+[**Blog**](https://inco.ai/blog/dflash2/) | [**Models**](https://huggingface.co/collections/incoai/dflash-2)
 
 <p align="center"><img src="https://raw.githubusercontent.com/jianc99/jianc99.github.io/master/images/dflash2_system.png" alt="DFlash 2 architecture"></p>
 
-https://github.com/user-attachments/assets/f786e7c5-c2bc-47d4-8a32-1f730a689e1b
+https://github.com/user-attachments/assets/0b3075eb-44f9-453c-a5ac-6318a1e8f7ef
 </details>
 
 <details>
@@ -26,7 +26,12 @@ https://github.com/user-attachments/assets/5b29cabb-eb95-44c9-8ffe-367c0758de8c
 
 ### DFlash 2
 
-Available checkpoints: [Muse-Glimmer-30B](https://huggingface.co/z-lab/Muse-Glimmer-30B-DFlash2) and [Qwen3.8-27B](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2). See the [DFlash 2 collection](https://huggingface.co/collections/z-lab/dflash-2) for updates.
+Public checkpoints are available in the [DFlash 2 collection](https://huggingface.co/collections/incoai/dflash-2):
+
+- **Qwen:** Qwen3.8 (27B, Flash-Next), Qwen3.6 (35B-A3B)
+- **GLM:** GLM-5.3, GLM-5.3-Flash
+- **MiniMax:** M3.1-Flash
+- **Others:** Muse-Glimmer-30B, Inkling-2-Mini, Ornith-1.5-122B, Flint
 
 ### DFlash
 
@@ -35,8 +40,8 @@ Public checkpoints are available in the [DFlash collection](https://huggingface.
 - **Qwen:** Qwen3.6 (27B, 35B-A3B), Qwen3.5 (4B, 9B, 27B, 35B-A3B, 122B-A10B, 397B-A17B), Qwen3 (4B/8B non-thinking, Coder-Next, Coder-30B-A3B)
 - **Gemma:** Gemma 4 (12B, 31B, 26B-A4B)
 - **MiniMax:** M2.5, M2.7
-- **Kimi:** K2.5, K2.6, K2.7-Code
-- **Others:** GPT-OSS (20B, 120B), Llama-3.1-8B, GLM 5.1, Alpamayo 1.5/R1 10B
+- **Kimi:** K2.5, K2.6
+- **Others:** GPT-OSS (20B, 120B), Llama-3.1-8B, GLM-5.1, Alpamayo 1.5/R1 10B
 
 Use the Transformers or MLX backends below for their explicitly listed model families. Other checkpoints can be benchmarked through an OpenAI-compatible SGLang or vLLM server.
 
@@ -51,7 +56,7 @@ pip install dflash
 pip install "dflash[local]"  # local inference
 ```
 
-For serving benchmarks, install a supported version of [SGLang](https://github.com/sgl-project/sglang/pull/35371), [vLLM](https://github.com/vllm-project/vllm/pull/52816), [oMLX](https://github.com/z-lab/omlx-fork/releases/download/0.6.2-dflash2/oMLX-0.6.2-zlab-dflash2-arm64-signed.dmg), or [llama.cpp](https://github.com/ggml-org/llama.cpp/pull/27342) separately, launch its OpenAI-compatible server with DFlash, and pass its `--base-url` below.
+For serving benchmarks, install [SGLang](https://github.com/sgl-project/sglang) 0.5.19+, [vLLM](https://github.com/vllm-project/vllm) 0.28.0+, [oMLX](https://github.com/jundot/omlx) 0.6.3+, or [llama.cpp](https://github.com/ggml-org/llama.cpp) b10658+ separately, launch its OpenAI-compatible server with DFlash, and pass its `--base-url` below.
 
 ## 🚀 Quick Start
 
@@ -73,15 +78,13 @@ dflash generate transformers \
 
 The MLX backend supports DFlash 2 for Qwen3.8-27B, and DFlash for Qwen3,
 Qwen3.5, Qwen3.6, and Gemma 4. Qwen3.8 uses `reasoning_effort`: `low`, `medium`,
-or `xhigh` (default). For quantized targets or drafts, use `block_size <= 5`: MLX's current
-quantized matmul kernel becomes less efficient at larger verify widths.
-The example below runs both the target and draft with 4-bit weights.
+or `xhigh` (default). The example below runs both the target and draft with 4-bit weights.
 
 ```bash
 dflash generate mlx \
     --model mlx-community/Qwen3.8-27B-4bit \
     --draft z-lab/Qwen3.8-27B-DFlash2 \
-    --draft-bits 4 --block-size 5 --reasoning xhigh \
+    --draft-bits 4 --reasoning xhigh \
     "How many positive whole-number divisors does 196 have?"
 ```
 
@@ -118,7 +121,7 @@ dflash benchmark transformers \
 ```bash
 dflash benchmark mlx \
     --model mlx-community/Qwen3.8-27B-4bit --draft z-lab/Qwen3.8-27B-DFlash2 \
-    --dataset gsm8k --max-samples 128 --reasoning xhigh --block-size 5 --draft-bits 4
+    --dataset gsm8k --max-samples 128 --reasoning xhigh --draft-bits 4
 ```
 
 ## Acknowledgement

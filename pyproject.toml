@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dflash"
-version = "0.1.0"
+version = "0.1.1"
 description = "DFlash: Block Diffusion for Flash Speculative Decoding"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Z Lab" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = [
     "deep-learning",
     "generative-ai",
@@ -23,15 +23,14 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "tqdm==4.70.0",
-    "datasets==5.0.1",
+    "tqdm==4.70.1",
+    "datasets==5.2.0",
     "requests==2.34.2",
 ]
 
@@ -51,9 +50,9 @@ include = ["dflash*"]
 [project.optional-dependencies]
 local = [
     "jinja2==3.1.6; sys_platform == 'linux'",
-    "torch==2.13.0; sys_platform == 'linux'",
-    "transformers==5.15.0; sys_platform == 'linux'",
-    "mlx==0.32.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "mlx-lm==0.31.3; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "huggingface-hub==1.27.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "torch==2.15.0; sys_platform == 'linux'",
+    "transformers==5.25.0; sys_platform == 'linux'",
+    "mlx==0.32.5; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-lm==0.32.2; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "huggingface-hub==2.5.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
