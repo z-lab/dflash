@@ -9,7 +9,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/jianc99/jianc99.github.io/master/images/dflash2_system.png" alt="DFlash 2 architecture"></p>
 
-https://github.com/user-attachments/assets/f786e7c5-c2bc-47d4-8a32-1f730a689e1b
+https://github.com/user-attachments/assets/0b3075eb-44f9-453c-a5ac-6318a1e8f7ef
 </details>
 
 <details>
@@ -73,15 +73,13 @@ dflash generate transformers \
 
 The MLX backend supports DFlash 2 for Qwen3.8-27B, and DFlash for Qwen3,
 Qwen3.5, Qwen3.6, and Gemma 4. Qwen3.8 uses `reasoning_effort`: `low`, `medium`,
-or `xhigh` (default). For quantized targets or drafts, use `block_size <= 5`: MLX's current
-quantized matmul kernel becomes less efficient at larger verify widths.
-The example below runs both the target and draft with 4-bit weights.
+or `xhigh` (default). The example below runs both the target and draft with 4-bit weights.
 
 ```bash
 dflash generate mlx \
     --model mlx-community/Qwen3.8-27B-4bit \
     --draft z-lab/Qwen3.8-27B-DFlash2 \
-    --draft-bits 4 --block-size 5 --reasoning xhigh \
+    --draft-bits 4 --reasoning xhigh \
     "How many positive whole-number divisors does 196 have?"
 ```
 
@@ -118,7 +116,7 @@ dflash benchmark transformers \
 ```bash
 dflash benchmark mlx \
     --model mlx-community/Qwen3.8-27B-4bit --draft z-lab/Qwen3.8-27B-DFlash2 \
-    --dataset gsm8k --max-samples 128 --reasoning xhigh --block-size 5 --draft-bits 4
+    --dataset gsm8k --max-samples 128 --reasoning xhigh --draft-bits 4
 ```
 
 ## Acknowledgement
