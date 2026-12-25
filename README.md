@@ -74,6 +74,12 @@ dflash generate transformers \
     "How many positive whole-number divisors does 196 have?"
 ```
 
+For expensive target verification (e.g. MoE), try `--max-draft-tokens 3` with
+`generate transformers` or `benchmark transformers`. An eight-position draft
+still sees the anchor and seven mask positions, but the target verifies only
+the anchor and up to three proposals. `--block-size` changes the draft input
+itself. By default all proposals are verified.
+
 ### MLX (Apple Silicon)
 
 The MLX backend supports DFlash 2 for Qwen3.8-27B, and DFlash for Qwen3,

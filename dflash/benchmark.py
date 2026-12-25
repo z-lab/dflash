@@ -245,6 +245,7 @@ def _run_transformers(args: argparse.Namespace) -> None:
         dflash_generate(
             draft_model, target, warmup, warmup_tokens, None,
             args.temperature, args.top_p, args.top_k, block_size=bs,
+            max_draft_tokens=args.max_draft_tokens,
         )
 
     responses = []
@@ -273,6 +274,7 @@ def _run_transformers(args: argparse.Namespace) -> None:
                     top_k=args.top_k,
                     block_size=bs,
                     return_stats=True,
+                    max_draft_tokens=args.max_draft_tokens,
                 )
 
             spec_response = response[block_size]
