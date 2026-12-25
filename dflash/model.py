@@ -188,8 +188,11 @@ def dflash_generate(
     top_k: int = 0,
     block_size: int | None = None,
     return_stats: bool = False,
+    max_draft_tokens: int | None = None,
 ):
     _validate_sampling(temperature, top_p, top_k)
+    if max_draft_tokens is not None and max_draft_tokens < 1:
+        raise ValueError("max_draft_tokens must be positive")
     num_input_tokens = input_ids.shape[1]
     max_length = num_input_tokens + max_new_tokens
     block_size = model.block_size if block_size is None else block_size
@@ -231,8 +234,9 @@ def dflash_generate(
 
     stopped = stop_tokens is not None and torch.isin(output_ids[:, start], stop_tokens).any()
     while start + 1 < max_length and not stopped:
-        verify_size = min(block_size, max_length - start)
-        block_output_ids = output_ids[:, start : start + verify_size].clone()
+        draft_size = min(block_size, max_length - start)
+        verify_size = draft_size if max_draft_tokens is None else min(draft_size, 1 + max_draft_tokens)
+        block_output_ids = output_ids[:, start : start + draft_size].clone()
         block_position_ids = position_ids[:, start : start + verify_size]
         if verify_size > 1:
             noise_embedding = _raw_input_embeddings(
@@ -243,11 +247,16 @@ def dflash_generate(
             draft_hidden = model(
                 target_hidden=target_hidden,
                 noise_embedding=noise_embedding,
-                position_ids=position_ids[:, start - target_hidden.shape[1] : start + verify_size],
+                position_ids=position_ids[:, start - target_hidden.shape[1] : start + draft_size],
                 past_key_values=past_key_values_draft,
                 use_cache=True,
-            )[:, 1 - verify_size :, :]
+            )[:, 1 - draft_size :, :]
             _crop_to(past_key_values_draft, start)
+            # Keep the draft's full attention context, but project and verify
+            # only the requested prefix after the anchor.
+            if verify_size < draft_size:
+                draft_hidden = draft_hidden[:, :verify_size - 1]
+                block_output_ids = block_output_ids[:, :verify_size]
             if isinstance(model, DFlash2DraftModel):
                 draft_tokens, draft_indices, draft_probs = model.propose(
                     draft_hidden,
@@ -609,6 +618,7 @@ class DFlashDraftModel(Qwen3PreTrainedModel):
         temperature: float = 0.0,
         top_p: float = 1.0,
         top_k: int = 0,
+        max_draft_tokens: int | None = None,
     ):
         self.eval()
         return dflash_generate(
@@ -620,6 +630,7 @@ class DFlashDraftModel(Qwen3PreTrainedModel):
             temperature=temperature,
             top_p=top_p,
             top_k=top_k,
+            max_draft_tokens=max_draft_tokens,
         )
 
 

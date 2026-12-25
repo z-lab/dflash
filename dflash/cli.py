@@ -9,6 +9,10 @@ def _add_inference_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--draft")
     parser.add_argument("--draft-bits", type=int, choices=[4, 8])
     parser.add_argument("--block-size", type=int)
+    parser.add_argument(
+        "--max-draft-tokens", type=int,
+        help="Verify at most this many proposals per step, excluding the anchor (Transformers only)",
+    )
     parser.add_argument("--max-new-tokens", type=int, default=2048)
     parser.add_argument(
         "--temperature", type=float, default=0.0, help="0 for greedy decoding"
@@ -78,6 +82,7 @@ def _generate_transformers(args) -> None:
         args.top_p,
         args.top_k,
         block_size=args.block_size,
+        max_draft_tokens=args.max_draft_tokens,
     )
     print(
         tokenizer.decode(output_ids[0, input_ids.shape[1] :], skip_special_tokens=True)
@@ -136,6 +141,8 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
     if args.backend != "openai" and args.draft is None:
         parser.error("--draft is required for local backends")
+    if args.max_draft_tokens is not None and (args.backend != "transformers" or args.max_draft_tokens < 1):
+        parser.error("--max-draft-tokens requires the transformers backend and a positive value")
     if args.command == "benchmark":
         from .benchmark import run
 
