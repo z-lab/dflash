@@ -527,15 +527,6 @@ def _get_layers(model):
     raise AttributeError(f"Cannot find layers in {type(model).__name__}")
 
 
-def _patch_model(model, layer_ids):
-    if hasattr(model, "_hidden_states"):
-        return
-    model._hidden_states = [None] * len(layer_ids)
-    layers = _get_layers(model)
-    for i, lid in enumerate(layer_ids):
-        layers[lid] = _LayerHook(layers[lid], i, model._hidden_states)
-
-
 class _GDNStateCapture:
     def __init__(self):
         self.conv_data = []
@@ -680,7 +671,7 @@ def _make_response(
     )
 
 
-def _prefill_target(model, prompt, cache, hidden_limit, step_size):
+def _prefill_target(model, prompt, cache, layer_outputs, hidden_limit, step_size):
     if step_size <= 0:
         raise ValueError("prefill_step_size must be positive.")
     hidden_chunks = []
@@ -689,7 +680,7 @@ def _prefill_target(model, prompt, cache, hidden_limit, step_size):
         remaining = prompt.size - start
         end = start + (1 if remaining == 1 else min(step_size, remaining - 1))
         logits = model(prompt[None, start:end], cache)
-        hidden = mx.concatenate(model._hidden_states, axis=-1)
+        hidden = mx.concatenate(layer_outputs, axis=-1)
         if hidden_limit is None:
             hidden_chunks.append(hidden)
         else:
@@ -726,7 +717,6 @@ def _stream_generate(
     block_size=None, max_tokens=256, temperature=0.0, top_p=1.0, top_k=0,
     prefill_step_size=2048,
 ):
-    _patch_model(model, draft.config.target_layer_ids)
     block_size = block_size if block_size is not None else int(draft.config.block_size)
     sampler = make_sampler(temperature, top_p, top_k)
 
@@ -749,7 +739,13 @@ def _stream_generate(
     _target_can_trim = can_trim_prompt_cache(target_cache)
     _capture = None
 
+    # Hooks belong to this stream. Another draft may tap different target layers.
+    layers = _get_layers(model)
+    originals = [(lid, layers[lid]) for lid in draft.config.target_layer_ids]
+    layer_outputs = [None] * len(originals)
     try:
+        for i, (lid, _) in enumerate(originals):
+            layers[lid] = _LayerHook(layers[lid], i, layer_outputs)
         tic = time.perf_counter()
         with mx.stream(generation_stream):
             hidden_limit = (
@@ -758,7 +754,7 @@ def _stream_generate(
                 else None
             )
             logits, hidden, hidden_offset = _prefill_target(
-                model, prompt, target_cache, hidden_limit, prefill_step_size
+                model, prompt, target_cache, layer_outputs, hidden_limit, prefill_step_size
             )
             for cache in draft_cache:
                 cache.offset = hidden_offset
@@ -819,7 +815,7 @@ def _stream_generate(
             with mx.stream(generation_stream):
                 verify_input = mx.concatenate([mx.array([[tokens[-1]]]), draft_tokens], axis=1)
                 logits = model(verify_input, target_cache)
-                hidden = mx.concatenate(model._hidden_states, axis=-1)
+                hidden = mx.concatenate(layer_outputs, axis=-1)
                 if temperature > 0:
                     target_probs = _sampling_probs(logits, temperature, top_p, top_k)
                 else:
@@ -900,5 +896,7 @@ def _stream_generate(
             "length",
         )
     finally:
+        for lid, original in originals:
+            layers[lid] = original
         if _capture is not None:
             _capture.close()
